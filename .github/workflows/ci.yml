@@ -1,0 +1,47 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs on the same ref to save CI minutes.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax check
+        run: |
+          for f in build.sh package.sh; do bash -n "$f"; done
+
+      # package.sh exports only git-tracked files into a clean dir and rebuilds
+      # there (fresh-clone equivalent), generates the icon, signs with a stable
+      # identity, verifies signatures, and emits DMG + zip. Exercising it on
+      # every push/PR proves the committed source set is self-sufficient.
+      - name: Clean-checkout build & package (universal)
+        run: ./package.sh 0.0.0-ci universal
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-ci-assets
+          path: dist/
+
+  # Commit-message + identity backstop, reusing code-hooks' reusable workflow.
+  # Local hooks can be bypassed with --no-verify; the PR check is the last gate.
+  commit-lint:
+    name: commit-lint
+    if: github.event_name == 'pull_request'
+    uses: mose-x/code-hooks/.github/workflows/commit-lint.yml@63b237879d0d089e74ed7555c92e0f9cbbdaf4b8

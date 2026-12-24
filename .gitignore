@@ -1,0 +1,51 @@
+# Build outputs (local binary + app shell)
+butterwheel
+ButterWheel.app/
+
+# Generated icon assets (rebuild from gen_butter_v2.py at build time)
+ButterWheel.icns
+ButterWheel.iconset/
+butter_app_preview_v2.png
+butter_menubar_v2.png
+butter_menubar_v2_preview.png
+butter_menubar_v2_b64.txt
+
+# Release packaging artifacts
+dist/
+*.dmg
+*.zip
+
+# Build staging
+build/
+.tmp/
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+*.tmp
+*.bak
+
+# Notes (local planning docs, not for commits)
+note/
+notes/
+
+# Stray codesign bundle seal (from signing a bare binary next to Info.plist)
+_CodeSignature/
