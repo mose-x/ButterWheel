@@ -1,10 +1,10 @@
 // ButterWheel - 轻量 macOS 滚轮增强（单文件，零依赖）
 //
 // 功能：平滑滚动 / 鼠标方向独立反转 / 丝滑档位 / 修饰键透传 / Fn/Ctrl横滚 / 排除应用 / 开机自启 / 菜单栏常驻
-// 构建：./build/sh(swift -O + 稳定身份 ad-hoc签名)
+// 构建：./build.sh(swiftc -O + 稳定身份 ad-hoc签名)
 // 参数：[--step 60] [--tau 90] [--no-invert] 覆盖已保存设置
 //
-// 结构：Setting(设置) -> ScrollEngine(插值动画) -> EventRoter(事件分发) -> AutoStart(自启) -> AppController(菜单栏/生命周期)
+// 结构：Settings(设置) -> ScrollEngine(插值动画) -> EventRouter(事件分发) -> AutoStart(自启) -> AppController(菜单栏/生命周期)
 
 import Cocoa
 import CoreGraphics
@@ -38,7 +38,7 @@ final class Settings {
 
     var step: Double { didSet { store.set(step, forKey: "step") } }
     var tau: Double { didSet { store.set(tau, forKey: "tau") } }
-    var invert = true   // 反转鼠标滚轮方向（触摸板不受影响）
+    var invert: Bool { didSet { store.set(invert, forKey: "invert") } }   // 反转鼠标滚轮方向（触摸板不受影响）
     var modifierPassthrough: Bool { didSet { store.set(modifierPassthrough, forKey: "modifierPassthrough") } }
 
     var fnHorizontal: Bool { didSet { store.set(fnHorizontal, forKey: "fnHorizontal") } }
@@ -47,6 +47,7 @@ final class Settings {
     private init() {
         step = store.object(forKey: "step") as? Double ?? 60
         tau = store.object(forKey: "tau") as? Double ?? 0.090
+        invert = store.object(forKey: "invert") as? Bool ?? true
         modifierPassthrough = store.bool(forKey: "modifierPassthrough")
         fnHorizontal = store.bool(forKey: "fnHorizontal")
         excludedApps = store.dictionary(forKey: "excludedApps") as? [String: String] ?? [:]
@@ -206,8 +207,15 @@ enum AutoStart {
     static var exePath: String {
         var buf = [CChar](repeating: 0, count: 4096)
         var size = UInt32(buf.count)
-        if _NSGetExecutablePath(&buf, &size) == 0 { return String(cString: buf) }
-        return CommandLine.arguments[0]
+        var raw = CommandLine.arguments[0]
+        if _NSGetExecutablePath(&buf, &size) == 0 { raw = String(cString: buf) }
+        // LaunchAgent 需要绝对路径：realpath 解析相对路径与符号链接
+        if let rp = realpath(raw, nil) {
+            let abs = String(cString: rp)
+            free(rp)
+            return abs
+        }
+        return URL(fileURLWithPath: raw).absoluteURL.path
     }
 
     static func plist() -> String {
