@@ -102,12 +102,6 @@ Signing notes:
 
 Both call the same `package.sh` used locally, so CI and local builds stay identical.
 
-### Commit hooks (code-hooks)
-
-ButterWheel adopts [code-hooks](https://github.com/mose-x/code-hooks):
-- **Local hooks** — `core.hooksPath` points at a code-hooks checkout. `pre-commit` enforces the commit identity and runs the Swift gate (`swiftc -typecheck`) on staged `.swift` files; `commit-msg` enforces conventional messages; `pre-push` runs the test stage. Bootstrap with `setup-code-hooks.sh`.
-- **CI backstop** — the `commit-lint` job reuses code-hooks' reusable workflow on PRs, so `--no-verify` cannot bypass identity/message rules.
-
 ## Project structure
 
 ```

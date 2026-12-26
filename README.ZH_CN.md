@@ -102,12 +102,6 @@ butterwheel --no-invert             # 保持传统鼠标方向
 
 两者都调用与本地相同的 `package.sh`,保证 CI 与本地构建一致。
 
-### 提交钩子(code-hooks)
-
-ButterWheel 接入 [code-hooks](https://github.com/mose-x/code-hooks):
-- **本地钩子** —— `core.hooksPath` 指向 code-hooks 检出。`pre-commit` 校验提交身份并对暂存的 `.swift` 跑 Swift 门槛(`swiftc -typecheck`);`commit-msg` 校验约定式提交信息;`pre-push` 跑 test 阶段。用 `setup-code-hooks.sh` 初始化。
-- **CI 兜底** —— `commit-lint` job 在 PR 上复用 code-hooks 的 reusable workflow,`--no-verify` 无法绕过身份/信息规则。
-
 ## 项目结构
 
 ```
